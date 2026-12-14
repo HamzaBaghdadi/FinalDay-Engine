@@ -71,6 +71,14 @@
 #endif
 
 
+// Final Day: ask laptop drivers for the dedicated (gaming) GPU instead of the integrated one.
+// NVIDIA Optimus and AMD PowerXpress read these exported values when the exe starts.
+extern "C"
+{
+	__declspec(dllexport) unsigned long NvOptimusEnablement = 0x00000001;
+	__declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
+}
+
 // GLOBALS ////////////////////////////////////////////////////////////////////
 HINSTANCE ApplicationHInstance = nullptr;  ///< our application instance
 HWND ApplicationHWnd = nullptr;  ///< our application window handle
