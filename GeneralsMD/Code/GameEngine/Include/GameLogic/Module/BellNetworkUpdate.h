@@ -26,6 +26,8 @@
 //     ScanDelay     = 2000    ; ms between listens (each ping lasts this long)
 //     MaxPings      = 8       ; at most this many pings per listen (nearby units share one ping)
 //     TollOCL       = OCL_AshenCultTollTower   ; what a Toll creates at this bell (optional)
+//     HearingUpgrade        = Upgrade_AshenCultBellBronze   ; optional: with this player upgrade ...
+//     UpgradedHearingRadius = 780                           ; ... the bell hears this far
 //   End
 //
 // The pings are drawn only on the owner's own screen and change nothing in the game logic, so multiplayer games stay
@@ -46,6 +48,8 @@ public:
 	UnsignedInt m_scanDelayFrames;
 	Int m_maxPings;
 	const ObjectCreationList* m_tollOCL;
+	AsciiString m_hearingUpgrade;
+	Real m_upgradedHearingRadius;
 
 	BellNetworkUpdateModuleData();
 	static void buildFieldParse(MultiIniFieldParse& p);

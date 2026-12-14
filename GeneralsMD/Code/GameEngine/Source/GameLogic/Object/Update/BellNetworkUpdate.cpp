@@ -24,6 +24,7 @@
 #include "Common/Player.h"
 #include "Common/PlayerList.h"
 #include "Common/Radar.h"
+#include "Common/Upgrade.h"
 #include "Common/Xfer.h"
 #include "GameLogic/GameLogic.h"
 #include "GameLogic/Object.h"
@@ -38,6 +39,7 @@ BellNetworkUpdateModuleData::BellNetworkUpdateModuleData()
 	m_scanDelayFrames = LOGICFRAMES_PER_SECOND * 2;
 	m_maxPings = 8;
 	m_tollOCL = nullptr;
+	m_upgradedHearingRadius = 0.0f;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -50,6 +52,8 @@ BellNetworkUpdateModuleData::BellNetworkUpdateModuleData()
 		{ "ScanDelay",			INI::parseDurationUnsignedInt,	nullptr, offsetof( BellNetworkUpdateModuleData, m_scanDelayFrames ) },
 		{ "MaxPings",				INI::parseInt,									nullptr, offsetof( BellNetworkUpdateModuleData, m_maxPings ) },
 		{ "TollOCL",				INI::parseObjectCreationList,		nullptr, offsetof( BellNetworkUpdateModuleData, m_tollOCL ) },
+		{ "HearingUpgrade",	INI::parseAsciiString,					nullptr, offsetof( BellNetworkUpdateModuleData, m_hearingUpgrade ) },
+		{ "UpgradedHearingRadius", INI::parseReal,					nullptr, offsetof( BellNetworkUpdateModuleData, m_upgradedHearingRadius ) },
 		{ nullptr, nullptr, nullptr, 0 }
 	};
 	p.add(dataFieldParse);
@@ -95,7 +99,14 @@ void BellNetworkUpdate::listen()
 	PartitionFilterSameMapStatus filterMapStatus( self );
 	PartitionFilter *filters[] = { &filterTeam, &filterAlive, &filterMapStatus, nullptr };
 
-	SimpleObjectIterator *iter = ThePartitionManager->iterateObjectsInRange( self, data->m_hearingRadius, FROM_CENTER_2D, filters );
+	Real radius = data->m_hearingRadius;
+	if( data->m_upgradedHearingRadius > 0.0f && data->m_hearingUpgrade.isNotEmpty() && TheUpgradeCenter )
+	{
+		const UpgradeTemplate *upgrade = TheUpgradeCenter->findUpgrade( data->m_hearingUpgrade );
+		if( upgrade && owner->hasUpgradeComplete( upgrade ) )
+			radius = data->m_upgradedHearingRadius;
+	}
+	SimpleObjectIterator *iter = ThePartitionManager->iterateObjectsInRange( self, radius, FROM_CENTER_2D, filters );
 	MemoryPoolObjectHolder hold( iter );
 
 	// Units close to each other share one ping.
