@@ -5771,7 +5771,8 @@ void InGameUI::updateAndDrawWorldAnimations()
 		//
 		const Int playerIndex = rts::getObservedOrLocalPlayer()->getPlayerIndex();
 
-		if( ThePartitionManager->getShroudStatusForPlayer( playerIndex, &wad->m_worldPos ) != CELLSHROUD_CLEAR )
+		if( !BitIsSet( wad->m_options, WORLD_ANIM_SHOW_IN_SHROUD ) &&
+				ThePartitionManager->getShroudStatusForPlayer( playerIndex, &wad->m_worldPos ) != CELLSHROUD_CLEAR )
 		{
 
 			++it;

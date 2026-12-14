@@ -291,6 +291,7 @@ enum WorldAnimationOptions CPP_11(: Int)
 	WORLD_ANIM_NO_OPTIONS								= 0x00000000,
 	WORLD_ANIM_FADE_ON_EXPIRE						= 0x00000001,
 	WORLD_ANIM_PLAY_ONCE_AND_DESTROY		= 0x00000002,
+	WORLD_ANIM_SHOW_IN_SHROUD						= 0x00000004,	///< Final Day: also drawn where the local player cannot see
 };
 
 // ------------------------------------------------------------------------------------------------

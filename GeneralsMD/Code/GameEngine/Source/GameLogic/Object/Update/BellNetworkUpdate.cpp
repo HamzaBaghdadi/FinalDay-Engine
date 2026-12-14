@@ -31,6 +31,8 @@
 #include "GameLogic/ObjectCreationList.h"
 #include "GameLogic/PartitionManager.h"
 #include "GameLogic/Module/BellNetworkUpdate.h"
+#include "GameClient/Anim2D.h"
+#include "GameClient/InGameUI.h"
 
 //-------------------------------------------------------------------------------------------------
 BellNetworkUpdateModuleData::BellNetworkUpdateModuleData()
@@ -54,6 +56,7 @@ BellNetworkUpdateModuleData::BellNetworkUpdateModuleData()
 		{ "TollOCL",				INI::parseObjectCreationList,		nullptr, offsetof( BellNetworkUpdateModuleData, m_tollOCL ) },
 		{ "HearingUpgrade",	INI::parseAsciiString,					nullptr, offsetof( BellNetworkUpdateModuleData, m_hearingUpgrade ) },
 		{ "UpgradedHearingRadius", INI::parseReal,					nullptr, offsetof( BellNetworkUpdateModuleData, m_upgradedHearingRadius ) },
+		{ "FogMarker",			INI::parseAsciiString,					nullptr, offsetof( BellNetworkUpdateModuleData, m_fogMarker ) },
 		{ nullptr, nullptr, nullptr, 0 }
 	};
 	p.add(dataFieldParse);
@@ -117,6 +120,11 @@ void BellNetworkUpdate::listen()
 	const Int localIndex = local->getPlayerIndex();
 	const Real seconds = (Real)data->m_scanDelayFrames / LOGICFRAMES_PER_SECOND;
 
+	// A faint marker in the world itself, drawn over the fog and shroud (client side only, like the pings).
+	Anim2DTemplate *marker = nullptr;
+	if( data->m_fogMarker.isNotEmpty() && TheAnim2DCollection && TheInGameUI )
+		marker = TheAnim2DCollection->findTemplate( data->m_fogMarker );
+
 	for( Object *them = iter->first(); them && count < maxPings; them = iter->next() )
 	{
 		// Bells hear things that move: soldiers, vehicles and aircraft; not buildings, mines or shells.
@@ -147,6 +155,14 @@ void BellNetworkUpdate::listen()
 			TheRadar->createPlayerEvent( theirs, pos, RADAR_EVENT_BEACON_PULSE, seconds );
 		else
 			TheRadar->createEvent( pos, RADAR_EVENT_BEACON_PULSE, seconds );
+
+		if( marker )
+		{
+			Coord3D at = *pos;
+			at.z += 10.0f;
+			TheInGameUI->addWorldAnimation( marker, &at,
+				(WorldAnimationOptions)( WORLD_ANIM_FADE_ON_EXPIRE | WORLD_ANIM_SHOW_IN_SHROUD ), seconds, 0.0f );
+		}
 	}
 }
 

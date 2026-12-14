@@ -28,6 +28,8 @@
 //     TollOCL       = OCL_AshenCultTollTower   ; what a Toll creates at this bell (optional)
 //     HearingUpgrade        = Upgrade_AshenCultBellBronze   ; optional: with this player upgrade ...
 //     UpgradedHearingRadius = 780                           ; ... the bell hears this far
+//     FogMarker     = AshenCultBellMarker   ; optional: a 2D animation (Animation2D INI) drawn in the world where a
+//                                           ; ping is, faintly, even inside the fog and the black shroud
 //   End
 //
 // The pings are drawn only on the owner's own screen and change nothing in the game logic, so multiplayer games stay
@@ -50,6 +52,7 @@ public:
 	const ObjectCreationList* m_tollOCL;
 	AsciiString m_hearingUpgrade;
 	Real m_upgradedHearingRadius;
+	AsciiString m_fogMarker;
 
 	BellNetworkUpdateModuleData();
 	static void buildFieldParse(MultiIniFieldParse& p);
