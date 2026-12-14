@@ -92,6 +92,7 @@
 // die includes
 #include "GameLogic/Module/CreateCrateDie.h"
 #include "GameLogic/Module/CreateObjectDie.h"
+#include "GameLogic/Module/EmbersDie.h" // Final Day
 #include "GameLogic/Module/CrushDie.h"
 #include "GameLogic/Module/DamDie.h"
 #include "GameLogic/Module/DestroyDie.h"
@@ -375,6 +376,7 @@ void ModuleFactory::init()
 	addModule( DamDie );
 	addModule( CreateCrateDie );
 	addModule( CreateObjectDie );
+	addModule( EmbersDie ); // Final Day
 	addModule( EjectPilotDie );
 	addModule( SpecialPowerCompletionDie );
 	addModule( RebuildHoleExposeDie );
