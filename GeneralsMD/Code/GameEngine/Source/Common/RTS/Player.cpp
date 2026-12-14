@@ -2664,7 +2664,7 @@ void Player::enableFinalDayTestMode()
 	// Highest rank the game allows, then every promotion.
 	setRankLevel( std::min( TheRankInfoStore->getRankLevelCount(), TheGameLogic->getRankLevelLimit() ) );
 	ScienceVec sciences;
-	TheScienceStore->getGrantableSciences( sciences );
+	TheScienceStore->getPromotionSciences( sciences );
 	for (ScienceVec::const_iterator it = sciences.begin(); it != sciences.end(); ++it)
 		grantScience( *it );
 

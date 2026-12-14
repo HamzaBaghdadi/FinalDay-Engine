@@ -878,6 +878,14 @@ void SpecialPowerModule::pauseCountdown( Bool pause )
 //-------------------------------------------------------------------------------------------------
 UnsignedInt SpecialPowerModule::getReadyFrame() const
 {
+	// Final Day test mode: no cooldowns, so countdown timers show the power as ready.
+	{
+		const Object* obj = getObject();
+		const Player* player = obj ? obj->getControllingPlayer() : nullptr;
+		if ( player && player->isFinalDayTestMode() && m_availableOnFrame != 0xFFFFFFFF )
+			return TheGameLogic->getFrame();
+	}
+
 	if ( getSpecialPowerTemplate()->isSharedNSync() )
 	{
 		const Object* obj = getObject();

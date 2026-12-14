@@ -110,8 +110,9 @@ public:
 		but currently lacks prereqs or points for. (either might be an empty list) */
 	void getPurchasableSciences(const Player* player, ScienceVec& purchasable, ScienceVec& potentiallyPurchasable) const;
 
-	/// Final Day: every science that can be granted (used by the launcher's test mode).
-	void getGrantableSciences(ScienceVec& grantable) const;
+	/// Final Day: every science a player can buy with promotion points (used by the launcher's test
+	/// mode). Leaves out campaign and script-only sciences such as the Black Market Nuke.
+	void getPromotionSciences(ScienceVec& promotions) const;
 
 	// this is intended ONLY for use by INI::scanScience.
 	// Don't use it anywhere else. In particular, never, ever, ever

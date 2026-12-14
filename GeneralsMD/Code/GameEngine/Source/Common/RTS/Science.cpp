@@ -116,14 +116,14 @@ std::vector<AsciiString> ScienceStore::friend_getScienceNames() const
 }
 
 //-----------------------------------------------------------------------------
-void ScienceStore::getGrantableSciences(ScienceVec& grantable) const
+void ScienceStore::getPromotionSciences(ScienceVec& promotions) const
 {
-	grantable.clear();
+	promotions.clear();
 	for (ScienceInfoVec::const_iterator it = m_sciences.begin(); it != m_sciences.end(); ++it)
 	{
 		const ScienceInfo* si = (const ScienceInfo*)(*it)->getFinalOverride();
-		if (si->m_grantable)
-			grantable.push_back(si->m_science);
+		if (si->m_grantable && si->m_sciencePurchasePointCost > 0)
+			promotions.push_back(si->m_science);
 	}
 }
 
