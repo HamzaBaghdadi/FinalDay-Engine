@@ -52,6 +52,9 @@ jobs:
           cp "$exe" Game/FinalDay.exe
           # Ship any DLLs the build produced next to the exe.
           cp build-output/*.dll Game/ 2>/dev/null || true
+          # Direct3D 8 -> 9 translation layer and its license.
+          cp d3d8to9-output/d3d8.dll Game/
+          cp d3d8to9-output/d3d8to9-LICENSE.md Game/
           ls -la Game
 
       - name: Upload FinalDay Engine
