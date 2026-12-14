@@ -208,7 +208,10 @@ void FDAreaEffectUpdate::affect( Object *them )
 	if( data->m_stealthDuration > 0 )
 	{
 		StealthUpdate *stealth = them->getStealth();
-		if( stealth )
+		// A unit that already stealths for good (innate, or bought with an upgrade) is left alone: a timed grant
+		// would switch its stealth off when it runs out.
+		Bool permanent = them->testStatus( OBJECT_STATUS_CAN_STEALTH ) && stealth && !stealth->isTemporaryGrant();
+		if( stealth && !permanent )
 			stealth->receiveGrant( TRUE, data->m_stealthDuration );
 	}
 
