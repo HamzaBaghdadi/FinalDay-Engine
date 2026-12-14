@@ -117,6 +117,7 @@ static PoolSizeRec PoolSizes[] =
 	{ "EmbersDie", 1024, 32 }, // Final Day
 	{ "BellNetworkUpdate", 64, 32 }, // Final Day
 	{ "BellTollSpecialPower", 16, 8 }, // Final Day
+	{ "RekindleUpdate", 16, 8 }, // Final Day
 	{ "EjectPilotDie", 1024, 32 },
 	{ "CrushDie", 1024, 32 },
 	{ "DamDie", 8, 8 },

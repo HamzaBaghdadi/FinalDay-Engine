@@ -29,6 +29,7 @@
 #include "GameClient/GameText.h"
 #include "GameClient/InGameUI.h"
 #include "GameLogic/Module/EmbersDie.h"
+#include "GameLogic/Module/RekindleUpdate.h"
 #include "GameLogic/Object.h"
 
 // ------------------------------------------------------------------------------------------------
@@ -64,13 +65,19 @@ EmbersDie::~EmbersDie()
 void EmbersDie::onDie( const DamageInfo *damageInfo )
 {
 	const EmbersDieModuleData *data = getEmbersDieModuleData();
-	if (!isDieApplicable(damageInfo) || data->m_skillPoints <= 0)
+	if (!isDieApplicable(damageInfo))
 		return;
 
 	Object *obj = getObject();
 
 	// Nothing for objects that never finished being built.
 	if (obj->testStatus(OBJECT_STATUS_UNDER_CONSTRUCTION))
+		return;
+
+	// The Burning Saint's Rekindle: a nearby Saint may raise the fallen again.
+	RekindleUpdate::onFollowerDied(obj);
+
+	if (data->m_skillPoints <= 0)
 		return;
 
 	Player *owner = obj->getControllingPlayer();

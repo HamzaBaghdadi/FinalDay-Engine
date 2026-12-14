@@ -296,6 +296,7 @@ set(GAMEENGINE_SRC
     Include/GameLogic/Module/EmbersDie.h
     Include/GameLogic/Module/BellNetworkUpdate.h
     Include/GameLogic/Module/BellTollSpecialPower.h
+    Include/GameLogic/Module/RekindleUpdate.h
     Include/GameLogic/Module/DefaultProductionExitUpdate.h
     Include/GameLogic/Module/DefectorSpecialPower.h
     Include/GameLogic/Module/DeletionUpdate.h
@@ -928,6 +929,7 @@ set(GAMEENGINE_SRC
     Source/GameLogic/Object/Die/EmbersDie.cpp
     Source/GameLogic/Object/Update/BellNetworkUpdate.cpp
     Source/GameLogic/Object/SpecialPower/BellTollSpecialPower.cpp
+    Source/GameLogic/Object/Update/RekindleUpdate.cpp
     Source/GameLogic/Object/Die/DieModule.cpp
     Source/GameLogic/Object/Die/EjectPilotDie.cpp
     Source/GameLogic/Object/Die/FXListDie.cpp
