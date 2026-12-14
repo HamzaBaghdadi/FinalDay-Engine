@@ -93,6 +93,8 @@
 #include "GameLogic/Module/CreateCrateDie.h"
 #include "GameLogic/Module/CreateObjectDie.h"
 #include "GameLogic/Module/EmbersDie.h" // Final Day
+#include "GameLogic/Module/BellNetworkUpdate.h" // Final Day
+#include "GameLogic/Module/BellTollSpecialPower.h" // Final Day
 #include "GameLogic/Module/CrushDie.h"
 #include "GameLogic/Module/DamDie.h"
 #include "GameLogic/Module/DestroyDie.h"
@@ -377,6 +379,8 @@ void ModuleFactory::init()
 	addModule( CreateCrateDie );
 	addModule( CreateObjectDie );
 	addModule( EmbersDie ); // Final Day
+	addModule( BellNetworkUpdate ); // Final Day
+	addModule( BellTollSpecialPower ); // Final Day
 	addModule( EjectPilotDie );
 	addModule( SpecialPowerCompletionDie );
 	addModule( RebuildHoleExposeDie );
