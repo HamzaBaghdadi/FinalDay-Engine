@@ -1138,8 +1138,34 @@ void ControlBarSchemeManager::setControlBarSchemeByPlayerTemplate( const PlayerT
 	}
 	else
 	{
-		// well, we couldn't find
-		m_currentScheme = findControlBarScheme("Default");
+		// Final Day: a new side without its own scheme uses its base side's scheme
+		// (e.g. Ashen Cult -> GLA), so it works with any installed control bar mod.
+		AsciiString baseSide = pt->getBaseSide();
+		if(useSmall)
+			baseSide.concat("Small");
+		ControlBarScheme *baseScheme = nullptr;
+		if(baseSide.isNotEmpty() && baseSide.compareNoCase(side) != 0)
+		{
+			for(ControlBarSchemeList::iterator bit = m_schemeList.begin(); bit != m_schemeList.end(); ++bit)
+			{
+				ControlBarScheme *CBScheme = *bit;
+				if(CBScheme && CBScheme->m_side.compareNoCase(baseSide) == 0 &&
+					(!baseScheme || baseScheme->m_ScreenCreationRes.x < CBScheme->m_ScreenCreationRes.x))
+					baseScheme = CBScheme;
+			}
+		}
+
+		if(baseScheme)
+		{
+			m_multiplier.x = TheDisplay->getWidth() / (Real)baseScheme->m_ScreenCreationRes.x;
+			m_multiplier.y = TheDisplay->getHeight() / (Real)baseScheme->m_ScreenCreationRes.y;
+			m_currentScheme = baseScheme;
+		}
+		else
+		{
+			// well, we couldn't find
+			m_currentScheme = findControlBarScheme("Default");
+		}
 		DEBUG_LOG(("There's no ControlBarScheme with a side of %s", side.str()));
 //		m_currentScheme = nullptr;
 	}
@@ -1203,6 +1229,12 @@ void ControlBarSchemeManager::setControlBarSchemeByPlayer(Player *p)
 		m_multiplier.x = TheDisplay->getWidth() / (Real)tempScheme->m_ScreenCreationRes.x;
 		m_multiplier.y = TheDisplay->getHeight() / (Real)tempScheme->m_ScreenCreationRes.y;
 		m_currentScheme = tempScheme;
+	}
+	else if(p->getPlayerTemplate())
+	{
+		// Final Day: no scheme for this side; fall back to the base side's scheme.
+		setControlBarSchemeByPlayerTemplate(p->getPlayerTemplate(), FALSE);
+		return;
 	}
 	else
 	{

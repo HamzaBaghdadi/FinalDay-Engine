@@ -181,6 +181,12 @@ class GameTextManager : public GameTextInterface
 		StringLookUp		*m_mapStringLUT;
 		Int							m_mapTextCount;
 
+		// Final Day: strings from Data\<language>\FinalDay.str, looked up before the game's own strings.
+		StringInfo			*m_modStringInfo;
+		StringLookUp		*m_modStringLUT;
+		Int							m_modTextCount;
+		void						initModStringFile();
+
 		/// m_asciiStringVec will be altered every time that getStringsWithLabelPrefix is called,
 		/// so don't simply store a pointer to it.
 		AsciiStringVec			m_asciiStringVec;
@@ -194,7 +200,7 @@ class GameTextManager : public GameTextInterface
 		Bool						getCSFInfo ( const Char *filename );
 		Bool						parseCSF(  const Char *filename );
 		Bool						parseStringFile( const char *filename );
-		Bool						parseMapStringFile( const char *filename );
+		Bool						parseMapStringFile( const char *filename, StringInfo *target );
 		Bool						readLine( char *buffer, Int max, File *file );
 		Char						readChar( File *file );
 };
@@ -258,6 +264,9 @@ GameTextManager::GameTextManager()
 #endif
 	m_mapStringInfo(nullptr),
 	m_mapStringLUT(nullptr),
+	m_modStringInfo(nullptr),
+	m_modStringLUT(nullptr),
+	m_modTextCount(0),
 	m_failed(L"***FATAL*** String Manager failed to initialize properly")
 {
 	for(Int i=0; i < MAX_UITEXT_LENGTH; i++)
@@ -366,6 +375,46 @@ void GameTextManager::init()
 
 	qsort( m_stringLUT, m_textCount, sizeof(StringLookUp), compareLUT  );
 
+	initModStringFile();
+}
+
+//============================================================================
+// GameTextManager::initModStringFile
+// Final Day: load Data\<language>\FinalDay.str (falls back to English).
+// Its labels are looked up before the game's own strings, so the mod can add
+// new strings and override existing ones without shipping a modified generals.csf.
+//============================================================================
+
+void GameTextManager::initModStringFile()
+{
+	AsciiString filename;
+	filename.format("Data\\%s\\FinalDay.str", GetRegistryLanguage().str());
+	if ( !TheFileSystem->doesFileExist( filename.str() ) )
+		filename = "Data\\English\\FinalDay.str";
+
+	Int count = 0;
+	if ( !getStringCount( filename.str(), count ) || count == 0 )
+		return;
+
+	m_modTextCount = count;
+	m_modStringInfo = NEW StringInfo[m_modTextCount];
+
+	if ( !parseMapStringFile( filename.str(), m_modStringInfo ) )
+	{
+		delete [] m_modStringInfo;
+		m_modStringInfo = nullptr;
+		m_modTextCount = 0;
+		return;
+	}
+
+	m_modStringLUT = NEW StringLookUp[m_modTextCount];
+	for ( Int i = 0; i < m_modTextCount; i++ )
+	{
+		m_modStringLUT[i].info = &m_modStringInfo[i];
+		m_modStringLUT[i].label = &m_modStringInfo[i].label;
+	}
+	qsort( m_modStringLUT, m_modTextCount, sizeof(StringLookUp), compareLUT );
+	DEBUG_LOG(("Loaded %d Final Day strings from %s", m_modTextCount, filename.str()));
 }
 
 //============================================================================
@@ -377,6 +426,14 @@ void GameTextManager::deinit()
 
 	delete [] m_stringInfo;
 	m_stringInfo = nullptr;
+
+	delete [] m_modStringInfo;
+	m_modStringInfo = nullptr;
+
+	delete [] m_modStringLUT;
+	m_modStringLUT = nullptr;
+
+	m_modTextCount = 0;
 
 	delete [] m_stringLUT;
 	m_stringLUT = nullptr;
@@ -1114,7 +1171,7 @@ void GameTextManager::initMapStringFile( const AsciiString& filename )
 
 	m_mapStringInfo = NEW StringInfo[m_mapTextCount];
 
-	parseMapStringFile( filename.str() );
+	parseMapStringFile( filename.str(), m_mapStringInfo );
 
 	m_mapStringLUT = NEW StringLookUp[m_mapTextCount];
 
@@ -1136,7 +1193,7 @@ void GameTextManager::initMapStringFile( const AsciiString& filename )
 // GameTextManager::parseMapStringFile
 //============================================================================
 
-Bool GameTextManager::parseMapStringFile( const char *filename )
+Bool GameTextManager::parseMapStringFile( const char *filename, StringInfo *target )
 {
 	Int listCount = 0;
 	Bool ok = TRUE;
@@ -1166,13 +1223,13 @@ Bool GameTextManager::parseMapStringFile( const char *filename )
 
 		for ( Int i = 0; i < listCount; i++ )
 		{
-			if ( stricmp ( m_mapStringInfo[i].label.str(), m_buffer ) == 0)
+			if ( stricmp ( target[i].label.str(), m_buffer ) == 0)
 			{
 				DEBUG_CRASH ( ("String label '%s' multiply defined!", m_buffer ));
 			}
 		}
 
-		m_mapStringInfo[listCount].label = m_buffer;
+		target[listCount].label = m_buffer;
 		len = strlen ( m_buffer );
 
 
@@ -1216,8 +1273,8 @@ Bool GameTextManager::parseMapStringFile( const char *filename )
 					if (TheLanguageFilter)
 						TheLanguageFilter->filterLine(text);
 
-					m_mapStringInfo[listCount].text = text;
-					m_mapStringInfo[listCount].speech = m_buffer3;
+					target[listCount].text = text;
+					target[listCount].speech = m_buffer3;
 					readString = TRUE;
 				}
 			}
@@ -1260,7 +1317,17 @@ UnicodeString GameTextManager::fetch( const Char *label, Bool *exists )
 	key.info = nullptr;
 	key.label = &lb;
 
-	lookUp = (StringLookUp *) bsearch( &key, (void*) m_stringLUT, m_textCount, sizeof(StringLookUp), compareLUT );
+	// Final Day: mod strings win over the game's own strings.
+	lookUp = nullptr;
+	if ( m_modStringLUT && m_modTextCount )
+	{
+		lookUp = (StringLookUp *) bsearch( &key, (void*) m_modStringLUT, m_modTextCount, sizeof(StringLookUp), compareLUT );
+	}
+
+	if ( lookUp == nullptr )
+	{
+		lookUp = (StringLookUp *) bsearch( &key, (void*) m_stringLUT, m_textCount, sizeof(StringLookUp), compareLUT );
+	}
 
 	if ( lookUp == nullptr && m_mapStringLUT && m_mapTextCount )
 	{
