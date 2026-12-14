@@ -1,0 +1,21 @@
+name: Final Day Diagnostic Build
+
+# Manually started. Builds the Zero Hour exe with logging enabled (vc6-releaselog) for
+# troubleshooting crashes. Not shipped to players: the FinalDay-Engine artifact comes from finalday.yml.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Zero Hour (VC6, release + logging)
+    uses: ./.github/workflows/reusable-build-toolchain.yml
+    with:
+      game: "GeneralsMD"
+      preset: "vc6-releaselog"
+      tools: false
+      extras: false
+    secrets: inherit
