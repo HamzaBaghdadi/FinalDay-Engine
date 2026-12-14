@@ -27,9 +27,46 @@ jobs:
       extras: false
     secrets: inherit
 
+  # d3d8to9 (BSD-2-Clause, https://github.com/crosire/d3d8to9) ships next to FinalDay.exe as d3d8.dll.
+  # It translates the game's Direct3D 8 calls to Direct3D 9, which lets Windows run the game on the
+  # laptop's dedicated GPU and improves fullscreen on modern drivers. Pinned to the v1.16.0 commit.
+  d3d8to9:
+    name: Build d3d8to9
+    runs-on: windows-2022
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout d3d8to9 v1.16.0
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: crosire/d3d8to9
+          ref: 255338f698c8270b537f0a91a13f795f4f988250
+          path: d3d8to9
+
+      - name: Build d3d8.dll (Win32, static runtime)
+        shell: pwsh
+        run: |
+          cmake -S d3d8to9 -B d3d8to9/build -A Win32 `
+            -DCMAKE_POLICY_DEFAULT_CMP0091=NEW `
+            -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+          cmake --build d3d8to9/build --config Release
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item d3d8to9/build/Release/d3d8.dll out/
+          Copy-Item d3d8to9/LICENSE.md out/d3d8to9-LICENSE.md
+          Get-ChildItem out
+
+      - name: Upload d3d8to9
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: d3d8to9
+          path: out
+          retention-days: 30
+          if-no-files-found: error
+
   package:
     name: Package FinalDay.exe
-    needs: build
+    needs: [build, d3d8to9]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -38,6 +75,12 @@ jobs:
         with:
           name: GeneralsMD-vc6
           path: build-output
+
+      - name: Download d3d8to9
+        uses: actions/download-artifact@v5
+        with:
+          name: d3d8to9
+          path: d3d8to9-output
 
       - name: Rename Game Exe to FinalDay.exe
         shell: bash
@@ -52,6 +95,9 @@ jobs:
           cp "$exe" Game/FinalDay.exe
           # Ship any DLLs the build produced next to the exe.
           cp build-output/*.dll Game/ 2>/dev/null || true
+          # Direct3D 8 -> 9 translation layer and its license.
+          cp d3d8to9-output/d3d8.dll Game/
+          cp d3d8to9-output/d3d8to9-LICENSE.md Game/
           ls -la Game
 
       - name: Upload FinalDay Engine
