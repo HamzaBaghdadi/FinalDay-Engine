@@ -114,6 +114,7 @@ static PoolSizeRec PoolSizes[] =
 	{ "HealContain", 32, 32 },
 	{ "CreateCrateDie", 256, 128 },
 	{ "CreateObjectDie", 1024, 32 },
+	{ "EmbersDie", 1024, 32 }, // Final Day
 	{ "EjectPilotDie", 1024, 32 },
 	{ "CrushDie", 1024, 32 },
 	{ "DamDie", 8, 8 },
