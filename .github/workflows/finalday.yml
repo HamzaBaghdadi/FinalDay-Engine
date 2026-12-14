@@ -1,0 +1,63 @@
+name: Final Day Build
+
+# Builds only the Zero Hour game exe (VC6, same compiler as the retail game)
+# and packages it as FinalDay.exe for the Final Day launcher's Game\ folder.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: finalday-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Zero Hour (VC6)
+    uses: ./.github/workflows/reusable-build-toolchain.yml
+    with:
+      game: "GeneralsMD"
+      preset: "vc6"
+      tools: false
+      extras: false
+    secrets: inherit
+
+  package:
+    name: Package FinalDay.exe
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download Build Output
+        uses: actions/download-artifact@v5
+        with:
+          name: GeneralsMD-vc6
+          path: build-output
+
+      - name: Rename Game Exe to FinalDay.exe
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls -la build-output
+          mkdir -p Game
+          # The Zero Hour game exe is the one named generalszh*.exe (fallback: the largest exe).
+          exe=$(ls build-output/*.exe | grep -i 'generalszh' | head -n 1 || true)
+          if [ -z "$exe" ]; then exe=$(ls -S build-output/*.exe | head -n 1); fi
+          echo "Game exe: $exe"
+          cp "$exe" Game/FinalDay.exe
+          # Ship any DLLs the build produced next to the exe.
+          cp build-output/*.dll Game/ 2>/dev/null || true
+          ls -la Game
+
+      - name: Upload FinalDay Engine
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: FinalDay-Engine
+          path: Game
+          retention-days: 30
+          if-no-files-found: error

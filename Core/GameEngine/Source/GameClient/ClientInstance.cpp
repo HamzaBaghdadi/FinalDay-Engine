@@ -18,7 +18,9 @@
 #include "PreRTS.h"
 #include "GameClient/ClientInstance.h"
 
-#define GENERALS_GUID "685EAFF2-3216-4265-B047-251C5F4B82F3"
+// Final Day: own single-instance GUID, so Final Day can run next to the normal game,
+// GenTool and Generals Online without either one blocking the other.
+#define GENERALS_GUID "FINALDAY-5E1A6C0B-7D2F-4B8E-9A31-C4D0F2E7B915"
 
 namespace rts
 {

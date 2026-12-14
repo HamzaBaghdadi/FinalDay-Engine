@@ -37,7 +37,8 @@
 #include "GameLogic/GameLogic.h"
 
 
-static const UnsignedShort lobbyPort = 8086; ///< This is the UDP port used by all LANAPI communication
+// Final Day: own LAN lobby port (normal game uses 8086), so Final Day and normal LAN games never see each other.
+static const UnsignedShort lobbyPort = 8096; ///< This is the UDP port used by all LANAPI communication
 
 AsciiString GetMessageTypeString(UnsignedInt type);
 

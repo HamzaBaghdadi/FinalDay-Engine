@@ -1379,13 +1379,9 @@ AsciiString GlobalData::BuildUserDataPathFromRegistry()
 		if (!myDocumentsDirectory.endsWith("\\"))
 			myDocumentsDirectory.concat('\\');
 
-		AsciiString leafName;
-		if (!GetStringFromRegistry("", "UserDataLeafName", leafName))
-		{
-			// Use something, anything
-			// [MH] had to remove this, otherwise mapcache build step won't run... DEBUG_CRASH( ( "Could not find registry key UserDataLeafName; defaulting to \"Command and Conquer Generals Zero Hour Data\" " ) );
-			leafName = "Command and Conquer Generals Zero Hour Data";
-		}
+		// Final Day: always use our own user data folder. The registry value belongs to the
+		// normal game and points at its folder, so it is deliberately ignored here.
+		AsciiString leafName = "Final Day Data";
 
 		myDocumentsDirectory.concat(leafName);
 		if (!myDocumentsDirectory.endsWith("\\"))

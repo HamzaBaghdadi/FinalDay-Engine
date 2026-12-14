@@ -200,7 +200,8 @@ static void updateWindowTitle()
 #if RTS_GENERALS
 	UnicodeString gameTitle = TheGameText->FETCH_OR_SUBSTITUTE("GUI:Command&ConquerGenerals", L"Command and Conquer Generals");
 #elif RTS_ZEROHOUR
-	UnicodeString gameTitle = TheGameText->FETCH_OR_SUBSTITUTE("GUI:Command&ConquerGenerals", L"Command and Conquer Generals Zero Hour");
+	// Final Day: fixed title instead of the game's localized "Command and Conquer Generals Zero Hour".
+	UnicodeString gameTitle = L"Final Day";
 #endif
 
 	if (!gameTitle.isEmpty())
