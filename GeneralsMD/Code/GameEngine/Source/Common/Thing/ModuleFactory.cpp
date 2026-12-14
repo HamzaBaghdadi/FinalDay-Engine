@@ -96,6 +96,9 @@
 #include "GameLogic/Module/BellNetworkUpdate.h" // Final Day
 #include "GameLogic/Module/BellTollSpecialPower.h" // Final Day
 #include "GameLogic/Module/RekindleUpdate.h" // Final Day
+#include "GameLogic/Module/FDAreaEffectUpdate.h" // Final Day
+#include "GameLogic/Module/FDAttachedEffectUpdate.h" // Final Day
+#include "GameLogic/Module/FDTrailUpdate.h" // Final Day
 #include "GameLogic/Module/CrushDie.h"
 #include "GameLogic/Module/DamDie.h"
 #include "GameLogic/Module/DestroyDie.h"
@@ -383,6 +386,9 @@ void ModuleFactory::init()
 	addModule( BellNetworkUpdate ); // Final Day
 	addModule( BellTollSpecialPower ); // Final Day
 	addModule( RekindleUpdate ); // Final Day
+	addModule( FDAreaEffectUpdate ); // Final Day
+	addModule( FDAttachedEffectUpdate ); // Final Day
+	addModule( FDTrailUpdate ); // Final Day
 	addModule( EjectPilotDie );
 	addModule( SpecialPowerCompletionDie );
 	addModule( RebuildHoleExposeDie );

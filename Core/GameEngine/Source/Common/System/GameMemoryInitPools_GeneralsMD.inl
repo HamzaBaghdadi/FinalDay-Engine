@@ -118,6 +118,9 @@ static PoolSizeRec PoolSizes[] =
 	{ "BellNetworkUpdate", 64, 32 }, // Final Day
 	{ "BellTollSpecialPower", 16, 8 }, // Final Day
 	{ "RekindleUpdate", 16, 8 }, // Final Day
+	{ "FDAreaEffectUpdate", 512, 64 }, // Final Day
+	{ "FDAttachedEffectUpdate", 256, 32 }, // Final Day
+	{ "FDTrailUpdate", 32, 8 }, // Final Day
 	{ "EjectPilotDie", 1024, 32 },
 	{ "CrushDie", 1024, 32 },
 	{ "DamDie", 8, 8 },

@@ -753,12 +753,20 @@ Locomotor::Locomotor(const LocomotorTemplate* tmpl)
 	m_offsetIncrement = (PI/40) * (GameLogicRandomValueReal(0.8f, 1.2f)/m_template->m_wanderLengthFactor);
 	setFlag(OFFSET_INCREASING, GameLogicRandomValue(0,1));
 	m_donutTimer = TheGameLogic->getFrame()+DONUT_TIME_DELAY_SECONDS*LOGICFRAMES_PER_SECOND;
+	m_fdSlowFactor = 1.0f;
+	m_fdSlowUntil = 0;
+	m_fdHasteFactor = 1.0f;
+	m_fdHasteUntil = 0;
 }
 
 //-------------------------------------------------------------------------------------------------
 Locomotor::Locomotor(const Locomotor& that)
 {
 	m_angleOffset = 0.0f;
+	m_fdSlowFactor = that.m_fdSlowFactor;
+	m_fdSlowUntil = that.m_fdSlowUntil;
+	m_fdHasteFactor = that.m_fdHasteFactor;
+	m_fdHasteUntil = that.m_fdHasteUntil;
 	m_maintainPos.zero();
 	m_template = that.m_template;
 	m_brakingFactor = that.m_brakingFactor;
@@ -797,6 +805,10 @@ Locomotor& Locomotor::operator=(const Locomotor& that)
 #endif
 		m_preferredHeight = that.m_preferredHeight;
 		m_preferredHeightDamping = that.m_preferredHeightDamping;
+		m_fdSlowFactor = that.m_fdSlowFactor;
+		m_fdSlowUntil = that.m_fdSlowUntil;
+		m_fdHasteFactor = that.m_fdHasteFactor;
+		m_fdHasteUntil = that.m_fdHasteUntil;
 	}
 	return *this;
 }
@@ -817,12 +829,13 @@ void Locomotor::crc( Xfer *xfer )
 // ------------------------------------------------------------------------------------------------
 /** Xfer method
 	* Version Info:
-	* 1: Initial version */
+	* 1: Initial version
+	* 3: Final Day timed slow / haste */
 // ------------------------------------------------------------------------------------------------
 void Locomotor::xfer( Xfer *xfer )
 {
 	// version
-	const XferVersion currentVersion = 2;
+	const XferVersion currentVersion = 3;
 	XferVersion version = currentVersion;
 	xfer->xferVersion( &version, currentVersion );
 
@@ -846,6 +859,14 @@ void Locomotor::xfer( Xfer *xfer )
 	xfer->xferReal(&m_preferredHeightDamping);
 	xfer->xferReal(&m_angleOffset);
 	xfer->xferReal(&m_offsetIncrement);
+
+	if (version >= 3)
+	{
+		xfer->xferReal(&m_fdSlowFactor);
+		xfer->xferUnsignedInt(&m_fdSlowUntil);
+		xfer->xferReal(&m_fdHasteFactor);
+		xfer->xferUnsignedInt(&m_fdHasteUntil);
+	}
 
 }
 
@@ -874,11 +895,48 @@ Real Locomotor::getMaxSpeedForCondition(BodyDamageType condition) const
 	else
 		speed = m_template->getActualMaxSpeedDamaged();
 
+	// Final Day: timed slows and hastes (Ashen Cult abilities).
+	speed *= fdGetSpeedFactor();
+
 	Real maxSpeed = getMaxSpeedOverride();
 	if (speed > maxSpeed)
 		speed = maxSpeed;
 
 	return speed;
+}
+
+//-------------------------------------------------------------------------------------------------
+void Locomotor::fdApplySpeedEffect(Real factor, UnsignedInt untilFrame)
+{
+	if (factor <= 0.0f || factor == 1.0f)
+		return;
+	UnsignedInt now = TheGameLogic->getFrame();
+	if (factor < 1.0f)
+	{
+		Bool active = now < m_fdSlowUntil;
+		m_fdSlowFactor = (active && m_fdSlowFactor < factor) ? m_fdSlowFactor : factor;
+		if (!active || untilFrame > m_fdSlowUntil)
+			m_fdSlowUntil = untilFrame;
+	}
+	else
+	{
+		Bool active = now < m_fdHasteUntil;
+		m_fdHasteFactor = (active && m_fdHasteFactor > factor) ? m_fdHasteFactor : factor;
+		if (!active || untilFrame > m_fdHasteUntil)
+			m_fdHasteUntil = untilFrame;
+	}
+}
+
+//-------------------------------------------------------------------------------------------------
+Real Locomotor::fdGetSpeedFactor() const
+{
+	UnsignedInt now = TheGameLogic->getFrame();
+	Real factor = 1.0f;
+	if (now < m_fdSlowUntil)
+		factor *= m_fdSlowFactor;
+	if (now < m_fdHasteUntil)
+		factor *= m_fdHasteFactor;
+	return factor;
 }
 
 //-------------------------------------------------------------------------------------------------

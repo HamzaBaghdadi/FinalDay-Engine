@@ -625,6 +625,12 @@ public:
 	Bool isHero() const;
 
 	Bool getReceivingDifficultyBonus() const { return m_isReceivingDifficultyBonus; }
+
+	// Final Day: timed effects of the Ashen Cult abilities.
+	void fdBlindUntil( UnsignedInt frame ) { if( frame > m_fdBlindUntil ) m_fdBlindUntil = frame; }	///< vision and weapon range halved until then
+	Bool fdIsBlind() const;
+	ObjectID fdGetAttachedEffectID() const { return m_fdAttachedEffectID; }	///< the effect object riding on us (a burn, a sprint)
+	void fdSetAttachedEffectID( ObjectID id ) { m_fdAttachedEffectID = id; }
 	void setReceivingDifficultyBonus(Bool receive);
 
 	inline UnsignedInt getSafeOcclusionFrame() { return m_safeOcclusionFrame; }	//< this is an object specific frame at which it's safe to enable building occlusion.
@@ -820,6 +826,8 @@ private:
 	Byte													m_numTriggerAreasActive;
 	Bool													m_singleUseCommandUsed;
 	Bool													m_isReceivingDifficultyBonus;
+	UnsignedInt										m_fdBlindUntil;					///< Final Day: blinded until this frame
+	ObjectID											m_fdAttachedEffectID;		///< Final Day: effect object riding on us
 
 };
 

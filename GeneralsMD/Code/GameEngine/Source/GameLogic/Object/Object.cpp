@@ -218,6 +218,8 @@ Object::Object( const ThingTemplate *tt, const ObjectStatusMaskType &objectStatu
 	m_privateStatus(0),
 	m_formationID(NO_FORMATION_ID),
 	m_isReceivingDifficultyBonus(FALSE),
+	m_fdBlindUntil(0),
+	m_fdAttachedEffectID(INVALID_ID),
 	m_singleUseCommandUsed(FALSE),
 	m_scriptStatus(0),
 	m_enteredOrExitedFrame(0),
@@ -4108,6 +4110,7 @@ void Object::crc( Xfer *xfer )
 	* 7: save full mtx, not pos+orient.
 	* 8: Kris: Conversion of object status bits from UnsignedInt to BitFlags<>
 	* 9: Extra sighting for reveal to all with different range units
+	* 10: Final Day timed effects (blindness, attached effect)
 	*/
 //-------------------------------------------------------------------------------------------------
 void Object::xfer( Xfer *xfer )
@@ -4123,7 +4126,7 @@ void Object::xfer( Xfer *xfer )
 #endif
 
 #else
-	const XferVersion currentVersion = 9;
+	const XferVersion currentVersion = 10;
 #endif
 	XferVersion version = currentVersion;
 	xfer->xferVersion( &version, currentVersion );
@@ -4572,6 +4575,20 @@ void Object::xfer( Xfer *xfer )
 	}
 	else
 		m_isReceivingDifficultyBonus = FALSE;
+
+#if !RTS_GENERALS
+	// Final Day timed effects.
+	if (version >= 10)
+	{
+		xfer->xferUnsignedInt(&m_fdBlindUntil);
+		xfer->xferObjectID(&m_fdAttachedEffectID);
+	}
+	else
+	{
+		m_fdBlindUntil = 0;
+		m_fdAttachedEffectID = INVALID_ID;
+	}
+#endif
 
 }
 
@@ -5325,7 +5342,16 @@ Real Object::getVisionRange() const
 		}
 	}
 #endif
+	// Final Day: blinded units (Smother) see half as far.
+	if (fdIsBlind())
+		return m_visionRange * 0.5f;
 	return m_visionRange;
+}
+
+//-------------------------------------------------------------------------------------------------
+Bool Object::fdIsBlind() const
+{
+	return m_fdBlindUntil != 0 && TheGameLogic != nullptr && TheGameLogic->getFrame() < m_fdBlindUntil;
 }
 
 //-------------------------------------------------------------------------------------------------

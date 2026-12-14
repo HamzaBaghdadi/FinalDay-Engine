@@ -326,6 +326,12 @@ public:
 		m_maxSpeed = speed;
 	}
 	void setMaxSpeedToMinSpeed() { setMaxSpeed(m_template->m_minSpeed); }
+
+	/// Final Day: a timed speed change (factor < 1 slows, > 1 hastens) until the given logic frame. A slow and a haste
+	/// can be active together; of several slows the strongest counts, likewise for hastes.
+	void fdApplySpeedEffect(Real factor, UnsignedInt untilFrame);
+	/// Final Day: the current speed factor of the timed effects (1 when none is active).
+	Real fdGetSpeedFactor() const;
 	void setMaxAcceleration(Real accel) { m_maxAccel = accel; }
 	void setMaxBraking(Real braking) { m_maxBraking = braking; }
 	void setMaxTurnRate(Real turn) { m_maxTurnRate = turn; }
@@ -468,6 +474,10 @@ private:
 #ifdef CIRCLE_FOR_LANDING
 	Real				m_circleThresh;
 #endif
+	Real				m_fdSlowFactor;			///< Final Day: timed slow
+	UnsignedInt	m_fdSlowUntil;
+	Real				m_fdHasteFactor;		///< Final Day: timed haste
+	UnsignedInt	m_fdHasteUntil;
 	UnsignedInt	m_flags;
 	Real				m_preferredHeight;
 	Real				m_preferredHeightDamping;
