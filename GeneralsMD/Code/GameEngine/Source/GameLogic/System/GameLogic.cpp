@@ -1683,6 +1683,14 @@ void GameLogic::tryStartNewGame( Bool loadingSaveGame )
 
 	Player *localPlayer = ThePlayerList->getLocalPlayer();
 
+	// Final Day test mode: the launcher's TEST button starts the game with -finalDayTest. Only for the
+	// local player in skirmish and single-player games; never in LAN or online games, replays or loads.
+	if ( localPlayer && !loadingSaveGame && !isInLanGame() && !isInInternetGame() && !isInReplayGame()
+		&& strstr( GetCommandLineA(), "-finalDayTest" ) != nullptr )
+	{
+		localPlayer->enableFinalDayTestMode();
+	}
+
 	// set the radar as on a new map
 	TheRadar->newMap( TheTerrainLogic );
 

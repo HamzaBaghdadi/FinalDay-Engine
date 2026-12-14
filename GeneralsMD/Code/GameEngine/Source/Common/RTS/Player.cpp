@@ -407,13 +407,11 @@ void Player::init(const PlayerTemplate* pt)
 
 	m_unitsShouldHunt = FALSE;
 
-#if defined(RTS_DEBUG)
 	m_DEMO_ignorePrereqs = FALSE;
-	m_DEMO_freeBuild = FALSE;
-#endif
-
-#if defined(RTS_DEBUG) || defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE)
 	m_DEMO_instantBuild = FALSE;
+	m_finalDayTestMode = FALSE;
+#if defined(RTS_DEBUG)
+	m_DEMO_freeBuild = FALSE;
 #endif
 
 	if (pt)
@@ -2654,6 +2652,26 @@ Bool Player::attemptToPurchaseScience(ScienceType science)
 }
 
 //=============================================================================
+//=============================================================================
+// Final Day test mode (launcher TEST button, -finalDayTest). Set up by GameLogic::startNewGame for
+// the local player in skirmish and single-player games only, never in LAN, online games or replays.
+void Player::enableFinalDayTestMode()
+{
+	m_finalDayTestMode = TRUE;
+	m_DEMO_instantBuild = TRUE;		// units, buildings and upgrades build in one frame
+	m_DEMO_ignorePrereqs = TRUE;		// build anything without the buildings it normally needs
+
+	// Highest rank the game allows, then every promotion.
+	setRankLevel( std::min( TheRankInfoStore->getRankLevelCount(), TheGameLogic->getRankLevelLimit() ) );
+	ScienceVec sciences;
+	TheScienceStore->getGrantableSciences( sciences );
+	for (ScienceVec::const_iterator it = sciences.begin(); it != sciences.end(); ++it)
+		grantScience( *it );
+
+	getMoney()->deposit( 100000, FALSE, FALSE );
+}
+
+//=============================================================================
 Bool Player::grantScience(ScienceType science)
 {
 	if (!TheScienceStore->isScienceGrantable(science))
@@ -2971,10 +2989,8 @@ Bool Player::canBuild(const ThingTemplate *tmplate) const
 				prereqsOK = false;
 		}
 
-#if defined(RTS_DEBUG)
 		if (ignoresPrereqs())
 			prereqsOK = true;
-#endif
 
 		if (!prereqsOK)
 			return false;

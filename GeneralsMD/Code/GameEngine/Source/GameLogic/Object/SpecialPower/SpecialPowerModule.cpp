@@ -310,6 +310,10 @@ Bool SpecialPowerModule::isReady() const
 		Player *player = getObject()->getControllingPlayer();
 		if ( player )
 		{
+			// Final Day test mode: no cooldowns.
+			if ( player->isFinalDayTestMode() && m_availableOnFrame != 0xFFFFFFFF )
+				return TRUE;
+
 			if ( modData->m_specialPowerTemplate->isSharedNSync())
 				return (TheGameLogic->getFrame() >= player->getOrStartSpecialPowerReadyFrame( modData->m_specialPowerTemplate ) );
 		}

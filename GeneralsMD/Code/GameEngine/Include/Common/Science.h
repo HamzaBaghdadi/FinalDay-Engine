@@ -110,6 +110,9 @@ public:
 		but currently lacks prereqs or points for. (either might be an empty list) */
 	void getPurchasableSciences(const Player* player, ScienceVec& purchasable, ScienceVec& potentiallyPurchasable) const;
 
+	/// Final Day: every science that can be granted (used by the launcher's test mode).
+	void getGrantableSciences(ScienceVec& grantable) const;
+
 	// this is intended ONLY for use by INI::scanScience.
 	// Don't use it anywhere else. In particular, never, ever, ever
 	// call this with a hardcoded science name. (srj)

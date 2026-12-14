@@ -116,6 +116,18 @@ std::vector<AsciiString> ScienceStore::friend_getScienceNames() const
 }
 
 //-----------------------------------------------------------------------------
+void ScienceStore::getGrantableSciences(ScienceVec& grantable) const
+{
+	grantable.clear();
+	for (ScienceInfoVec::const_iterator it = m_sciences.begin(); it != m_sciences.end(); ++it)
+	{
+		const ScienceInfo* si = (const ScienceInfo*)(*it)->getFinalOverride();
+		if (si->m_grantable)
+			grantable.push_back(si->m_science);
+	}
+}
+
+//-----------------------------------------------------------------------------
 void ScienceInfo::addRootSciences(ScienceVec& v) const
 {
 	if (m_prereqSciences.empty())
